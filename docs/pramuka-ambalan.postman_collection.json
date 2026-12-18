@@ -1,0 +1,1038 @@
+{
+  "info": {
+    "_postman_id": "a7f4e210-8c3b-4f91-9b2a-202612110001",
+    "name": "Pramuka Ambalan Wana Kencana API (v1)",
+    "description": "Postman Collection untuk Backend REST API Sistem Informasi Manajemen Kegiatan Ekstrakurikuler Pramuka - SMA Rimba Madya Kota Bogor (Gudep 04.007 - 04.008).\n\nCara pakai:\n1. Pastikan backend berjalan (npm run dev / npm start di folder backend/).\n2. Jalankan request 'Auth > Login Admin' atau 'Auth > Login Anggota (NTA)' — script Tests akan otomatis menyimpan accessToken ke variable collection.\n3. Postman secara otomatis menyimpan HttpOnly cookie refreshToken untuk endpoint Refresh & Logout.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1", "type": "string" },
+    { "key": "accessToken", "value": "", "type": "string" },
+    { "key": "memberAccessToken", "value": "", "type": "string" },
+    { "key": "memberId", "value": "1", "type": "string" },
+    { "key": "scheduleId", "value": "1", "type": "string" },
+    { "key": "activityId", "value": "1", "type": "string" },
+    { "key": "photoId", "value": "1", "type": "string" },
+    { "key": "announcementId", "value": "1", "type": "string" },
+    { "key": "requirementId", "value": "demo-sku-bantara", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Settings",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Get School & Ambalan Identity",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/settings/identity",
+              "host": ["{{baseUrl}}"],
+              "path": ["settings", "identity"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 200 && json?.data?.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin@pramuka.local\",\n  \"password\": \"AdminDemoPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Anggota (NTA)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 200 && json?.data?.accessToken) {",
+                  "  pm.collectionVariables.set('memberAccessToken', json.data.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"240101\",\n  \"password\": \"AnggotaDemoPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Access Token (Cookie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 200 && json?.data?.accessToken) {",
+                  "  if (json.data.user?.role === 'Admin') {",
+                  "    pm.collectionVariables.set('accessToken', json.data.accessToken);",
+                  "  } else {",
+                  "    pm.collectionVariables.set('memberAccessToken', json.data.accessToken);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/refresh",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "refresh"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Dashboard",
+      "item": [
+        {
+          "name": "Dashboard Summary (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Dashboard Summary (Anggota)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{memberAccessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "summary"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Data Anggota (Members)",
+      "item": [
+        {
+          "name": "List Members (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members?search=&status=Aktif",
+              "host": ["{{baseUrl}}"],
+              "path": ["members"],
+              "query": [
+                { "key": "search", "value": "" },
+                { "key": "status", "value": "Aktif" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Member Detail",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members/{{memberId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["members", "{{memberId}}"]
+            }
+          }
+        },
+        {
+          "name": "Create Member + Login Account (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.member?.id) {",
+                  "  pm.collectionVariables.set('memberId', String(json.data.member.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bima Pratama\",\n  \"nta\": \"240107\",\n  \"password\": \"PasswordAwal123\",\n  \"className\": \"X RPL 1\",\n  \"gender\": \"Laki-laki\",\n  \"phone\": \"0812-0000-1111\",\n  \"team\": \"Garuda\",\n  \"status\": \"Aktif\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/members",
+              "host": ["{{baseUrl}}"],
+              "path": ["members"]
+            }
+          }
+        },
+        {
+          "name": "Update Member (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bima Pratama\",\n  \"nta\": \"240107\",\n  \"className\": \"XI RPL 1\",\n  \"gender\": \"Laki-laki\",\n  \"phone\": \"0812-0000-1111\",\n  \"team\": \"Garuda\",\n  \"status\": \"Aktif\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/members/{{memberId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["members", "{{memberId}}"]
+            }
+          }
+        },
+        {
+          "name": "Archive Member (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members/{{memberId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["members", "{{memberId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Jadwal Latihan (Schedules)",
+      "item": [
+        {
+          "name": "List Active Schedules",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedules",
+              "host": ["{{baseUrl}}"],
+              "path": ["schedules"]
+            }
+          }
+        },
+        {
+          "name": "Create Schedule (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.schedule?.id) {",
+                  "  pm.collectionVariables.set('scheduleId', String(json.data.schedule.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Latihan Sandi & Semaphore\",\n  \"date\": \"2026-10-18\",\n  \"time\": \"15.30–17.00\",\n  \"location\": \"Lapangan Sekolah\",\n  \"material\": \"Pengenalan sandi morse dan semaphore\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/schedules",
+              "host": ["{{baseUrl}}"],
+              "path": ["schedules"]
+            }
+          }
+        },
+        {
+          "name": "Update Schedule (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Latihan Sandi & Kompas\",\n  \"date\": \"2026-10-18\",\n  \"time\": \"15.30–17.30\",\n  \"location\": \"Aula Sekolah\",\n  \"material\": \"Sandi morse, semaphore, dan kompas bidik\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/schedules/{{scheduleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["schedules", "{{scheduleId}}"]
+            }
+          }
+        },
+        {
+          "name": "Archive Schedule (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schedules/{{scheduleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["schedules", "{{scheduleId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Absensi (Attendance)",
+      "item": [
+        {
+          "name": "Get Schedule Attendance (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/attendance?scheduleId={{scheduleId}}&status=",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance"],
+              "query": [
+                { "key": "scheduleId", "value": "{{scheduleId}}" },
+                { "key": "status", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get My Attendance History (Anggota)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{memberAccessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/attendance/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "me"]
+            }
+          }
+        },
+        {
+          "name": "Save Schedule Attendance Batch (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"records\": [\n    { \"memberId\": 1, \"status\": \"Hadir\", \"note\": \"\" },\n    { \"memberId\": 2, \"status\": \"Hadir\", \"note\": \"\" },\n    { \"memberId\": 3, \"status\": \"Izin\", \"note\": \"Lomba sekolah\" }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/attendance/schedules/{{scheduleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["attendance", "schedules", "{{scheduleId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Kegiatan & Foto Dokumentasi (Activities)",
+      "item": [
+        {
+          "name": "List Activities",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            }
+          }
+        },
+        {
+          "name": "Create Activity (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.activity?.id) {",
+                  "  pm.collectionVariables.set('activityId', String(json.data.activity.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pelantikan Bantara\",\n  \"activityDate\": \"2026-11-15\",\n  \"place\": \"Bumi Perkemahan Cibubur\",\n  \"status\": \"Akan datang\",\n  \"description\": \"Pelantikan Penegak Bantara Ambalan Wana Kencana.\",\n  \"participantIds\": [1, 2, 3]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/activities",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities"]
+            }
+          }
+        },
+        {
+          "name": "Update Activity (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Pelantikan Bantara 2026\",\n  \"activityDate\": \"2026-11-15\",\n  \"place\": \"Bumi Perkemahan Gunung Bunder\",\n  \"status\": \"Selesai\",\n  \"description\": \"Kegiatan berjalan lancar.\",\n  \"participantIds\": [1, 2, 3, 4]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/activities/{{activityId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", "{{activityId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Activity Participants (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participantIds\": [1, 2, 3, 4, 5]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/activities/{{activityId}}/participants",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", "{{activityId}}", "participants"]
+            }
+          }
+        },
+        {
+          "name": "Archive Activity (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/activities/{{activityId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", "{{activityId}}"]
+            }
+          }
+        },
+        {
+          "name": "Upload Activity Photos (Admin, max 5 JPG/PNG)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.photos?.[0]?.id) {",
+                  "  pm.collectionVariables.set('photoId', String(json.data.photos[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "photos", "type": "file", "src": "" }]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/activities/{{activityId}}/photos",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", "{{activityId}}", "photos"]
+            }
+          }
+        },
+        {
+          "name": "Replace Activity Photo (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "photo", "type": "file", "src": "" }]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/activities/{{activityId}}/photos/{{photoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", "{{activityId}}", "photos", "{{photoId}}"]
+            }
+          }
+        },
+        {
+          "name": "Stream Activity Photo File",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/activities/{{activityId}}/photos/{{photoId}}/file",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", "{{activityId}}", "photos", "{{photoId}}", "file"]
+            }
+          }
+        },
+        {
+          "name": "Delete Activity Photo (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/activities/{{activityId}}/photos/{{photoId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["activities", "{{activityId}}", "photos", "{{photoId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Pengumuman (Announcements)",
+      "item": [
+        {
+          "name": "List Announcements",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/announcements?status=",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements"],
+              "query": [{ "key": "status", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "Create Announcement (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.announcement?.id) {",
+                  "  pm.collectionVariables.set('announcementId', String(json.data.announcement.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Latihan Gabungan Akhir Bulan\",\n  \"category\": \"Jadwal\",\n  \"dateLabel\": \"15 Okt 2026\",\n  \"text\": \"Seluruh sangga wajib membawa perlengkapan PBB dan tali pramuka.\",\n  \"publishStatus\": \"Terbit\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/announcements",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements"]
+            }
+          }
+        },
+        {
+          "name": "Update Announcement (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Latihan Gabungan (Revisi Waktu)\",\n  \"category\": \"Pengingat\",\n  \"dateLabel\": \"16 Okt 2026\",\n  \"text\": \"Waktu berkumpul dimajukan pukul 15.00 WIB.\",\n  \"publishStatus\": \"Terbit\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/announcements/{{announcementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements", "{{announcementId}}"]
+            }
+          }
+        },
+        {
+          "name": "Archive Announcement (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/announcements/{{announcementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["announcements", "{{announcementId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Master Kecakapan & Progres (Competencies)",
+      "item": [
+        {
+          "name": "List Master Requirements",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/competencies/master?type=sku&tier=Bantara",
+              "host": ["{{baseUrl}}"],
+              "path": ["competencies", "master"],
+              "query": [
+                { "key": "type", "value": "sku" },
+                { "key": "tier", "value": "Bantara" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Master Requirement (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (pm.response.code === 201 && json?.data?.item?.id) {",
+                  "  pm.collectionVariables.set('requirementId', json.data.item.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"sku\",\n  \"group\": \"Penegak\",\n  \"tier\": \"Bantara\",\n  \"category\": \"Keagamaan\",\n  \"number\": \"1\",\n  \"text\": \"Taat menjalankan ibadah sesuai agama dan keyakinannya.\",\n  \"demo\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/competencies/master",
+              "host": ["{{baseUrl}}"],
+              "path": ["competencies", "master"]
+            }
+          }
+        },
+        {
+          "name": "Update Master Requirement (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"group\": \"Penegak\",\n  \"tier\": \"Bantara\",\n  \"category\": \"Keagamaan\",\n  \"number\": \"1\",\n  \"text\": \"Taat menjalankan ibadah dan mampu membimbing doa bersama.\",\n  \"demo\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/competencies/master/{{requirementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["competencies", "master", "{{requirementId}}"]
+            }
+          }
+        },
+        {
+          "name": "Archive Master Requirement (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/competencies/master/{{requirementId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["competencies", "master", "{{requirementId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Competency Progress",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/competencies/progress?type=sku&memberId=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["competencies", "progress"],
+              "query": [
+                { "key": "type", "value": "sku" },
+                { "key": "memberId", "value": "1" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Member Competency Progress (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberId\": 1,\n  \"requirementId\": \"{{requirementId}}\",\n  \"status\": \"Tercapai\",\n  \"note\": \"Lulus uji praktik di lapangan\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/competencies/progress",
+              "host": ["{{baseUrl}}"],
+              "path": ["competencies", "progress"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Penilaian (Assessments)",
+      "item": [
+        {
+          "name": "List Assessments (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assessments",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments"]
+            }
+          }
+        },
+        {
+          "name": "Get My Assessment (Anggota)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{memberAccessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/assessments",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments"]
+            }
+          }
+        },
+        {
+          "name": "Update Member Skill & Material Scores (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"skill\": 92,\n  \"material\": 88\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/assessments/{{memberId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["assessments", "{{memberId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Laporan & Rekapitulasi (Reports)",
+      "item": [
+        {
+          "name": "Report: Anggota (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/anggota?sangga=",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "anggota"],
+              "query": [{ "key": "sangga", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "Report: Absensi (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/absensi?from=2026-10-01&to=2026-10-31&sangga=",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "absensi"],
+              "query": [
+                { "key": "from", "value": "2026-10-01" },
+                { "key": "to", "value": "2026-10-31" },
+                { "key": "sangga", "value": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Report: Kegiatan (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/kegiatan?from=2026-08-01&to=2026-12-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "kegiatan"],
+              "query": [
+                { "key": "from", "value": "2026-08-01" },
+                { "key": "to", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Report: Penilaian (Admin)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/penilaian?sangga=",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "penilaian"],
+              "query": [{ "key": "sangga", "value": "" }]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
